@@ -24,15 +24,31 @@ No backend, nothing stored. Your browser reads the chain directly from a public 
 If the authority set changed inside the window (an Aura consensus digest in a header), only
 blocks after the change are counted, so turns are never attributed with the wrong set.
 
+## Release Watch
+
+**Open it:** https://dishich.github.io/acurast-collator-monitor/releases.html (`#mainnet` or `#canary`)
+
+Which nodes already run the latest node release and how much of the 7-day update window is left.
+
+- Nodes, versions, locations and start times are read live from [Polkadot Telemetry](https://telemetry.polkadot.io/),
+  so only nodes that report to telemetry are listed.
+- Release times are the Docker Hub push times of `acurast/node-mainnet` and `acurast/node-canary`. Docker Hub
+  sends no CORS headers, so a GitHub Action checks it every hour and commits `releases.json` when a new image appears.
+- Telemetry has the start of the current run, not the upgrade time. A node on the latest release that started
+  inside the window is *In time*; one that started later is *Up to date*, because a later restart looks the same.
+- Search is kept in the address: `releases.html?q=your-node#mainnet` links straight to your own nodes.
+
 ## Run locally
 
 ```sh
 python3 -m http.server 8000   # then open http://localhost:8000/#mainnet
 node selftest.mjs             # BLAKE2b and SS58 vectors + a live snapshot of both networks
+node --test telemetry.test.mjs  # version and update-window rules
+node scripts/update-releases.mjs  # refresh releases.json from Docker Hub
 ```
 
-Everything is in two files: `chain.js` (JSON-RPC, SCALE decoding, BLAKE2b/SS58, the round-robin
-accounting; no dependencies, also runs in Node 18+) and `index.html` (the page).
+No dependencies and no build step: `chain.js` (JSON-RPC, SCALE decoding, BLAKE2b/SS58, the round-robin
+accounting) with `index.html`, and `telemetry.js` with `releases.html`. Both pages share `style.css`.
 
 ## Limits
 
